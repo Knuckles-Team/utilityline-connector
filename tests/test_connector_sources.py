@@ -4,9 +4,11 @@ The pages are trimmed copies of the documented reply shapes of the public servic
 opens a socket.
 """
 
+import httpx
 import pytest
 from scion_sdk.ingest.source_metadata import META_KEY
 
+from utilityline_connector.api_client import UsgsGwApi
 from utilityline_connector.connector_sources import SOURCES
 
 QUEUE = [
@@ -118,3 +120,20 @@ def test_environmental_site_source_maps_registry_id_permits_and_status():
     assert record["CWAPermitTypes"] == "Non-M"
     assert record["FacComplianceStatus"] == "No Violation Identified"
     assert (record["FacCity"], record["FacState"]) == ("HOPKINTON", "RI")
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R005
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R005")
+def test_the_served_well_read_takes_a_bounding_box():
+    """The part of the row served today: wells for a bounding box. Boundaries and `district_wells` are open."""
+    seen = {}
+
+    def handler(request):
+        seen["query"] = dict(request.url.params)
+        return httpx.Response(200, json={"features": []})
+
+    client = httpx.Client(
+        base_url="https://provider.invalid", transport=httpx.MockTransport(handler)
+    )
+    UsgsGwApi(client).monitoring_wells(bbox="-97.9,30.1,-97.6,30.4")
+    assert seen["query"]["bbox"] == "-97.9,30.1,-97.6,30.4"

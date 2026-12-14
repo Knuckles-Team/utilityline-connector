@@ -1,0 +1,33 @@
+"""The place each Utilityline upstream client is declared, from SDK components."""
+
+from scion_sdk.auth.declare import ApiKey, NoAuth, client_factory
+
+from .api_client import EiaApi, UsgsGwApi
+
+# Auth scheme, TLS profile, delegation, retries and credential rotation are SDK
+# components. Swap a scheme — `Bearer`, `NoAuth`, `ApiKey`, `Basic`,
+# `ClientCredentials`, `RefreshToken` or `SessionLogin` — to match the API.
+
+_eia_http = client_factory(
+    url_env="UTILITYLINE_EIA_BASE_URL",
+    auth=ApiKey(env="UTILITYLINE_EIA_TOKEN", query="api_key"),
+    tls="eia",
+    delegation=True,
+)
+
+_usgs_gw_http = client_factory(
+    url_env="UTILITYLINE_USGS_API_BASE_URL",
+    auth=NoAuth(),
+    tls="usgs_gw",
+    delegation=True,
+)
+
+
+def get_eia_client() -> EiaApi:
+    """Return the eia client over the SDK-governed HTTP client."""
+    return EiaApi(_eia_http())
+
+
+def get_usgs_gw_client() -> UsgsGwApi:
+    """Return the usgs_gw client over the SDK-governed HTTP client."""
+    return UsgsGwApi(_usgs_gw_http())

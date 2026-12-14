@@ -1,0 +1,48 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/utilityline#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Utilityline classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:EiaSeries a owl:Class ;
+    rdfs:subClassOf core:Series, core:Concept ;
+    rdfs:label "Eia Series" ;
+    rdfs:comment "A eia series record the connector serves." .
+
+:GroundwaterObservation a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Groundwater Observation" ;
+    rdfs:comment "A groundwater observation record the connector serves." .
+
+:wellRegion a owl:ObjectProperty ;
+    rdfs:label "well region" ;
+    rdfs:comment "Links a groundwater observation to the region it joins on." ;
+    rdfs:domain :GroundwaterObservation ;
+    rdfs:range core:Region .
+
+:supplySeries a owl:ObjectProperty ;
+    rdfs:label "supply series" ;
+    rdfs:comment "Links a eia series to the series it joins on." ;
+    rdfs:domain :EiaSeries ;
+    rdfs:range core:Series .
+
+:servedRegion a owl:ObjectProperty ;
+    rdfs:label "served region" ;
+    rdfs:comment "Links a eia series to the region it joins on." ;
+    rdfs:domain :EiaSeries ;
+    rdfs:range core:Region .
+
+:facilityIdentity a owl:ObjectProperty ;
+    rdfs:label "facility identity" ;
+    rdfs:comment "Links a eia series to the infrastructureentity it joins on." ;
+    rdfs:domain :EiaSeries ;
+    rdfs:range core:InfrastructureEntity .
+
+:aquiferRegion a owl:ObjectProperty ;
+    rdfs:label "aquifer region" ;
+    rdfs:comment "Links a groundwater observation to the region it joins on." ;
+    rdfs:domain :GroundwaterObservation ;
+    rdfs:range core:Region .

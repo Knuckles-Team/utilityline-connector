@@ -1,0 +1,178 @@
+name: utilityline
+summary: 'Infrastructure and regulated sites: the EIA Open Data API v2 (electricity retail sales, RTO
+  fuel-based generation, natural gas storage, sector facets; key required — typed refusal confirmed live
+  when absent) and the USGS Water Data OGC API (groundwater levels, peaks, monitoring wells; keyless with
+  free-key rate limits). Power grid interconnection queues, utility service areas, water districts, oil
+  and gas wells and pipelines and environmental cleanup sites are verified adjacent scopes whose machine
+  surfaces are blocked or pending at verification time. Read-only.'
+description: Reads electricity and gas data from the EIA Open Data API and groundwater data from the USGS
+  Water Data OGC API.
+kind: rest
+upstreams:
+- prefix: eia
+  auth: api_key
+  key_param: api_key
+  base_url_env: UTILITYLINE_EIA_BASE_URL
+  record:
+    class: EiaSeries
+    parent: Series
+  operations:
+  - name: electricity_retail_sales
+    method: GET
+    path: /electricity/retail-sales/data/
+    summary: 'Electricity retail sales by sector and state. Key required: the SDK carries the free EIA
+      key from UTILITYLINE_EIA_TOKEN as the api_key parameter; the live route answers a typed API_KEY_MISSING
+      refusal when the key is unset.'
+    query:
+    - offset?:integer
+    - length?:integer
+    - sort?:string
+  - name: rto_fuel_fossil_generation
+    method: GET
+    path: /electricity/rto/fuel-fossil-generation/data/
+    summary: Hourly fuel-based electricity generation by RTO (grid side of supply). Key required, same
+      typed refusal; the SDK carries the key as api_key.
+    query:
+    - offset?:integer
+    - length?:integer
+    - sort?:string
+  - name: natural_gas_storage
+    method: GET
+    path: /natural-gas/storage/stored-gas-working-gas/data/
+    summary: Working gas stored in underground reservoirs. Key required, same typed refusal; the SDK carries
+      the key as api_key.
+    query:
+    - offset?:integer
+    - length?:integer
+    - sort?:string
+  - name: sector_facets
+    method: GET
+    path: /facet/sectorid/
+    summary: Sector identifier facet values. Key required; the SDK carries the key as api_key.
+    query:
+    - offset?:integer
+    - length?:integer
+    - sort?:string
+- prefix: usgs_gw
+  auth: none
+  base_url_env: UTILITYLINE_USGS_API_BASE_URL
+  record:
+    class: GroundwaterObservation
+    parent: Observation
+  operations:
+  - name: ogc_landing
+    method: GET
+    path: /ogcapi/v1/
+    summary: OGC API landing page with collection links.
+  - name: ogc_collections
+    method: GET
+    path: /ogcapi/v1/collections
+    summary: All published water data collections.
+  - name: groundwater_continuous
+    method: GET
+    path: /ogcapi/v1/collections/continuous/items
+    summary: Continuous (real-time) observations; filter groundwater levels with parameter_code 72177
+      and monitoring_location_id. Keyless; a free api_key raises rate limits.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - datetime?:string
+    - parameter_code?:string
+    - monitoring_location_id?:string
+    - api_key?:string
+  - name: latest_groundwater
+    method: GET
+    path: /ogcapi/v1/collections/latest-continuous/items
+    summary: Latest value of every continuous time series.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - parameter_code?:string
+    - api_key?:string
+  - name: groundwater_peaks
+    method: GET
+    path: /ogcapi/v1/collections/peaks/items
+    summary: Peak (high and low) observations per time series.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - datetime?:string
+    - parameter_code?:string
+    - api_key?:string
+  - name: monitoring_wells
+    method: GET
+    path: /ogcapi/v1/collections/monitoring-locations/items
+    summary: Monitoring locations including wells; filter by site_type and free-text q. Keyless; free
+      api_key raises rate limits.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - site_type?:string
+    - id?:string
+    - q?:string
+    - api_key?:string
+  - name: parameter_codes
+    method: GET
+    path: /ogcapi/v1/collections/parameter-codes/items
+    summary: Parameter code reference (groundwater level is 72177).
+    query:
+    - limit?:integer
+    - offset?:integer
+    - api_key?:string
+joins:
+- question: Which utilityline groundwater observations and monitoring wells sit on the parcels and communities
+    that deedline and townsquare catalog?
+  connectors:
+  - deedline-connector
+  - townsquare-connector
+  keys: well coordinates and bbox to parcel geography and census geography
+  owl: GroundwaterObservation wellRegion core:Region; EiaSeries supplySeries core:Series
+  properties:
+  - name: wellRegion
+    domain: GroundwaterObservation
+    range: Region
+  - name: supplySeries
+    domain: EiaSeries
+    range: Series
+  shacl: every groundwater observation names the region of its well
+  uql: SELECT ?g ?r WHERE { ?g a ul:GroundwaterObservation ; ul:wellRegion ?r }
+- question: Which utilityline energy and water series overlap the flood hazard zones and storm tracks
+    that breakwater monitors for the same communities?
+  connectors:
+  - breakwater-connector
+  keys: RTO and state geography to flood zones; well geography to gauge geography
+  owl: EiaSeries servedRegion core:Region
+  properties:
+  - name: servedRegion
+    domain: EiaSeries
+    range: Region
+  shacl: every series names the region it serves
+  uql: SELECT ?e ?r WHERE { ?e a ul:EiaSeries ; ul:servedRegion ?r }
+- question: Which utilityline series and observations resolve to the identities and places that concordance
+    catalogs for the same utilities and wells?
+  connectors:
+  - concordance-connector
+  keys: utility names, well identifiers and state codes to QIDs
+  owl: EiaSeries facilityIdentity core:InfrastructureEntity
+  properties:
+  - name: facilityIdentity
+    domain: EiaSeries
+    range: InfrastructureEntity
+  shacl: every utility series names its infrastructure identity
+  uql: SELECT ?e ?i WHERE { ?e a ul:EiaSeries ; ul:facilityIdentity ?i }
+- question: Where do utilityline groundwater levels and peaks overlap the wetlands, soils and stratigraph
+    units that stratigraph maps on the same ground?
+  connectors:
+  - stratigraph-connector
+  keys: well aquifer codes and geography to unit and wetland geography
+  owl: GroundwaterObservation aquiferRegion core:Region
+  properties:
+  - name: aquiferRegion
+    domain: GroundwaterObservation
+    range: Region
+  shacl: every groundwater series names its aquifer region
+  uql: SELECT ?g ?r WHERE { ?g a ul:GroundwaterObservation ; ul:aquiferRegion ?r }

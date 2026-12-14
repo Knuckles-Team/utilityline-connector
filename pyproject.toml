@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "utilityline-connector"
 version = "0.1.0"
-description = "MCP connector for Utilityline."
+description = "Reads electricity and gas data from the EIA Open Data API and groundwater data from the USGS Water Data OGC API."
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = ["scion-sdk[mcp]>=0.16.0,<0.17", "httpx>=0.29.0", "rdflib>=7.6.0"]

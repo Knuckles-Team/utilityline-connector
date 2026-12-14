@@ -20,6 +20,9 @@ JOINS = (
     ("queueRegion", "Region"),
     ("wellGround", "Region"),
     ("siteRegion", "Region"),
+    ("serviceAreaRegion", "Region"),
+    ("districtGround", "Region"),
+    ("pipelineGround", "Region"),
 )
 
 

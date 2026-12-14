@@ -31,6 +31,11 @@ The SDK serves one tool per operation, named `<prefix>_<method>`, one prefix per
 | `wells_ny_regulated_wells` | Oil, gas and other regulated wells of one state regulator (well number, name, type, status, operator, county, field) |
 | `facilities_echo_facility_search` | Start a regulated facility query by state, county or bounding box; the reply names the query id the facility pages are read with |
 | `facilities_echo_permitted_facilities` | One page of the permitted facilities of a query id (registry id, name, address, permit types, compliance status) |
+| `service_areas_hifld_utility_service_areas` | Electric retail service territory polygons (utility, state, type) for a bounding box, attributes and optional geometry |
+| `districts_tceq_water_districts` | Groundwater conservation district boundaries (name, status) for a bounding box, attributes and optional geometry |
+| `pipelines_dot_regulated_pipelines` | Natural gas pipeline lines (operator, status, type) for a bounding box, attributes and optional geometry |
+| `cleanup_frs_cleanup_sites` | Brownfield cleanup sites (registry id, name, address, county, coordinates) for a bounding box |
+| `cleanup_frs_superfund_sites` | Superfund cleanup sites (registry id, name, address, county, coordinates) for a bounding box |
 
 ## Data sources
 
@@ -43,6 +48,11 @@ Declared in `utilityline_connector/connector_sources.py` and served as `connecto
 | `grid_miso_interconnection_request` | `grid_miso_interconnection_queue` | `InterconnectionRequest` |
 | `wells_ny_regulated_well` | `wells_ny_regulated_wells` | `RegulatedWell` |
 | `facilities_echo_environmental_site` | `facilities_echo_permitted_facilities` | `EnvironmentalSite` |
+| `service_areas_hifld_utility_service_area` | `service_areas_hifld_utility_service_areas` | `UtilityServiceArea` |
+| `districts_tceq_water_district` | `districts_tceq_water_districts` | `WaterDistrict` |
+| `pipelines_dot_regulated_pipeline` | `pipelines_dot_regulated_pipelines` | `RegulatedPipeline` |
+| `cleanup_frs_environmental_site_brownfields` | `cleanup_frs_cleanup_sites` | `EnvironmentalSite` |
+| `cleanup_frs_environmental_site_superfund` | `cleanup_frs_superfund_sites` | `EnvironmentalSite` |
 
 ## Installation
 
@@ -63,6 +73,12 @@ For HTTP, `utilityline-connector --transport streamable-http --host 0.0.0.0 --po
 | `UTILITYLINE_MISO_BASE_URL` | Endpoint | The grid_miso API base URL. |
 | `UTILITYLINE_NYDEC_BASE_URL` | Endpoint | The wells_ny API base URL. |
 | `UTILITYLINE_ECHO_BASE_URL` | Endpoint | The facilities_echo API base URL. |
+| `UTILITYLINE_SERVICE_AREAS_BASE_URL` | Endpoint | The service_areas_hifld API base URL. |
+| `UTILITYLINE_DISTRICTS_BASE_URL` | Endpoint | The districts_tceq API base URL. |
+| `UTILITYLINE_PIPELINES_BASE_URL` | Endpoint | The pipelines_dot API base URL. |
+| `UTILITYLINE_FRS_BASE_URL` | Endpoint | The cleanup_frs API base URL. |
+| `UTILITYLINE_CLEANUP_FRS_BROWNFIELDS_BASE_URL` | Endpoint | The base URL of the `cleanup_frs_environmental_site_brownfields` instance. |
+| `UTILITYLINE_CLEANUP_FRS_SUPERFUND_BASE_URL` | Endpoint | The base URL of the `cleanup_frs_environmental_site_superfund` instance. |
 
 Transport, auth, TLS profile, retries and credential rotation are SDK components; see the scion-sdk documentation for the inherited `SCION_*` and `MCP_*` variables.
 

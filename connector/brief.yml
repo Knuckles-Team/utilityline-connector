@@ -318,6 +318,315 @@ upstreams:
       CWAPermitTypes: CWAPermitTypes
       RCRAPermitTypes: RCRAPermitTypes
       FacComplianceStatus: FacComplianceStatus
+- prefix: service_areas_hifld
+  auth: none
+  base_url_env: UTILITYLINE_SERVICE_AREAS_BASE_URL
+  record:
+    class: UtilityServiceArea
+    parent: Region
+  operations:
+  - name: utility_service_areas
+    method: GET
+    path: /BAJNi3EgCdtQ1BCG/arcgis/rest/services/Electric_Retail_Service_Territories/FeatureServer/0/query
+    summary: Electric retail service territory polygons (utility, state, type) for a bounding box, attributes
+      and optional geometry.
+    query:
+    - geometry?:string
+    - geometryType?:string
+    - inSR?:integer
+    - spatialRel?:string
+    - resultOffset?:integer
+    - resultRecordCount?:integer
+    - returnGeometry?:boolean
+    fixed:
+      where: 1=1
+      outFields: '*'
+      f: json
+    guards:
+    - arg: result_record_count
+      min: 1
+      max: 2000
+    response:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              attributes:
+                type: object
+                properties:
+                  OBJECTID:
+                    type: integer
+                  ID:
+                    type: string
+                  NAME:
+                    type: string
+                  STATE:
+                    type: string
+                  TYPE:
+                    type: string
+  sources:
+  - list_operation: utility_service_areas
+    id_field: object_id
+    records_path: features
+    fields:
+      object_id: attributes.OBJECTID
+      utility_id: attributes.ID
+      name: attributes.NAME
+      state: attributes.STATE
+      utility_type: attributes.TYPE
+- prefix: districts_tceq
+  auth: none
+  base_url_env: UTILITYLINE_DISTRICTS_BASE_URL
+  record:
+    class: WaterDistrict
+    parent: Region
+  operations:
+  - name: water_districts
+    method: GET
+    path: /LYMgRMwHfrWWEg3s/arcgis/rest/services/TCEQ_Groundwater_Conservation_Districts/FeatureServer/0/query
+    summary: Groundwater conservation district boundaries (name, status) for a bounding box, attributes
+      and optional geometry.
+    query:
+    - geometry?:string
+    - geometryType?:string
+    - inSR?:integer
+    - spatialRel?:string
+    - resultOffset?:integer
+    - resultRecordCount?:integer
+    - returnGeometry?:boolean
+    fixed:
+      where: 1=1
+      outFields: '*'
+      f: json
+    guards:
+    - arg: result_record_count
+      min: 1
+      max: 2000
+    response:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              attributes:
+                type: object
+                properties:
+                  OBJECTID:
+                    type: integer
+                  DISTNAME:
+                    type: string
+                  SHORTNAM:
+                    type: string
+                  CSTATUS:
+                    type: string
+  sources:
+  - list_operation: water_districts
+    id_field: object_id
+    records_path: features
+    fields:
+      object_id: attributes.OBJECTID
+      name: attributes.DISTNAME
+      short_name: attributes.SHORTNAM
+      status: attributes.CSTATUS
+- prefix: pipelines_dot
+  auth: none
+  base_url_env: UTILITYLINE_PIPELINES_BASE_URL
+  record:
+    class: RegulatedPipeline
+    parent: Place
+  operations:
+  - name: regulated_pipelines
+    method: GET
+    path: /server/rest/services/Hosted/Natural_Gas_Pipelines_US_EIA/FeatureServer/0/query
+    summary: Natural gas pipeline lines (operator, status, type) for a bounding box, attributes and optional
+      geometry.
+    query:
+    - geometry?:string
+    - geometryType?:string
+    - inSR?:integer
+    - spatialRel?:string
+    - resultOffset?:integer
+    - resultRecordCount?:integer
+    - returnGeometry?:boolean
+    fixed:
+      where: 1=1
+      outFields: '*'
+      f: json
+    guards:
+    - arg: result_record_count
+      min: 1
+      max: 2000
+    response:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              attributes:
+                type: object
+                properties:
+                  objectid:
+                    type: integer
+                  operator:
+                    type: string
+                  status:
+                    type: string
+                  typepipe:
+                    type: string
+  sources:
+  - list_operation: regulated_pipelines
+    id_field: object_id
+    records_path: features
+    fields:
+      object_id: attributes.objectid
+      operator: attributes.operator
+      status: attributes.status
+      pipeline_type: attributes.typepipe
+- prefix: cleanup_frs
+  auth: none
+  base_url_env: UTILITYLINE_FRS_BASE_URL
+  record:
+    class: EnvironmentalSite
+    parent: Place
+  operations:
+  - name: cleanup_sites
+    method: GET
+    path: /arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/0/query
+    summary: Brownfield cleanup sites (registry id, name, address, county, coordinates) for a bounding
+      box.
+    query:
+    - geometry?:string
+    - geometryType?:string
+    - inSR?:integer
+    - spatialRel?:string
+    - resultOffset?:integer
+    - resultRecordCount?:integer
+    - returnGeometry?:boolean
+    fixed:
+      where: 1=1
+      outFields: '*'
+      f: json
+    guards:
+    - arg: result_record_count
+      min: 1
+      max: 2000
+    response:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              attributes:
+                type: object
+                properties:
+                  OBJECTID:
+                    type: integer
+                  REGISTRY_ID:
+                    type: string
+                  PRIMARY_NAME:
+                    type: string
+                  LOCATION_ADDRESS:
+                    type: string
+                  CITY_NAME:
+                    type: string
+                  COUNTY_NAME:
+                    type: string
+                  STATE_CODE:
+                    type: string
+                  LATITUDE83:
+                    type: number
+                  LONGITUDE83:
+                    type: number
+  - name: superfund_sites
+    method: GET
+    path: /arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/21/query
+    summary: Superfund cleanup sites (registry id, name, address, county, coordinates) for a bounding
+      box.
+    query:
+    - geometry?:string
+    - geometryType?:string
+    - inSR?:integer
+    - spatialRel?:string
+    - resultOffset?:integer
+    - resultRecordCount?:integer
+    - returnGeometry?:boolean
+    fixed:
+      where: 1=1
+      outFields: '*'
+      f: json
+    guards:
+    - arg: result_record_count
+      min: 1
+      max: 2000
+    response:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              attributes:
+                type: object
+                properties:
+                  OBJECTID:
+                    type: integer
+                  REGISTRY_ID:
+                    type: string
+                  PRIMARY_NAME:
+                    type: string
+                  LOCATION_ADDRESS:
+                    type: string
+                  CITY_NAME:
+                    type: string
+                  COUNTY_NAME:
+                    type: string
+                  STATE_CODE:
+                    type: string
+                  LATITUDE83:
+                    type: number
+                  LONGITUDE83:
+                    type: number
+  sources:
+  - list_operation: cleanup_sites
+    id_field: registry_id
+    records_path: features
+    instances:
+    - name: brownfields
+    fields:
+      object_id: attributes.OBJECTID
+      registry_id: attributes.REGISTRY_ID
+      name: attributes.PRIMARY_NAME
+      address: attributes.LOCATION_ADDRESS
+      city: attributes.CITY_NAME
+      county: attributes.COUNTY_NAME
+      state: attributes.STATE_CODE
+      latitude: attributes.LATITUDE83
+      longitude: attributes.LONGITUDE83
+  - list_operation: superfund_sites
+    id_field: registry_id
+    records_path: features
+    instances:
+    - name: superfund
+    fields:
+      object_id: attributes.OBJECTID
+      registry_id: attributes.REGISTRY_ID
+      name: attributes.PRIMARY_NAME
+      address: attributes.LOCATION_ADDRESS
+      city: attributes.CITY_NAME
+      county: attributes.COUNTY_NAME
+      state: attributes.STATE_CODE
+      latitude: attributes.LATITUDE83
+      longitude: attributes.LONGITUDE83
 joins:
 - question: Which utilityline groundwater observations and monitoring wells sit on the parcels and communities
     that deedline and townsquare catalog?
@@ -406,3 +715,38 @@ joins:
     range: Region
   shacl: every permitted facility names its state and county
   uql: SELECT ?s ?r WHERE { ?s a ul:EnvironmentalSite ; ul:siteRegion ?r }
+- question: Which utilityline utility service areas cover the communities and parcels that townsquare
+    and deedline catalog?
+  connectors:
+  - townsquare-connector
+  - deedline-connector
+  keys: service territory polygon and state to community and parcel geography
+  owl: UtilityServiceArea serviceAreaRegion core:Region
+  properties:
+  - name: serviceAreaRegion
+    domain: UtilityServiceArea
+    range: Region
+  shacl: every service area names its utility and state
+  uql: SELECT ?a ?r WHERE { ?a a ul:UtilityServiceArea ; ul:serviceAreaRegion ?r }
+- question: Which utilityline water districts overlay the wetlands and soils that stratigraph maps?
+  connectors:
+  - stratigraph-connector
+  keys: district boundary to unit and wetland geography
+  owl: WaterDistrict districtGround core:Region
+  properties:
+  - name: districtGround
+    domain: WaterDistrict
+    range: Region
+  shacl: every water district names its boundary
+  uql: SELECT ?d ?r WHERE { ?d a ul:WaterDistrict ; ul:districtGround ?r }
+- question: Which utilityline pipelines cross the flood zones that breakwater maps?
+  connectors:
+  - breakwater-connector
+  keys: pipeline line geometry to flood zone polygons
+  owl: RegulatedPipeline pipelineGround core:Region
+  properties:
+  - name: pipelineGround
+    domain: RegulatedPipeline
+    range: Region
+  shacl: every pipeline names its operator
+  uql: SELECT ?p ?r WHERE { ?p a ul:RegulatedPipeline ; ul:pipelineGround ?r }

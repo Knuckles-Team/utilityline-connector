@@ -32,6 +32,21 @@
     rdfs:label "Environmental Site" ;
     rdfs:comment "A environmental site record the connector serves." .
 
+:UtilityServiceArea a owl:Class ;
+    rdfs:subClassOf core:Region, core:Concept ;
+    rdfs:label "Utility Service Area" ;
+    rdfs:comment "A utility service area record the connector serves." .
+
+:WaterDistrict a owl:Class ;
+    rdfs:subClassOf core:Region, core:Concept ;
+    rdfs:label "Water District" ;
+    rdfs:comment "A water district record the connector serves." .
+
+:RegulatedPipeline a owl:Class ;
+    rdfs:subClassOf core:Place, core:Concept ;
+    rdfs:label "Regulated Pipeline" ;
+    rdfs:comment "A regulated pipeline record the connector serves." .
+
 :wellRegion a owl:ObjectProperty ;
     rdfs:label "well region" ;
     rdfs:comment "Links a groundwater observation to the region it joins on." ;
@@ -78,4 +93,22 @@
     rdfs:label "site region" ;
     rdfs:comment "Links a environmental site to the region it joins on." ;
     rdfs:domain :EnvironmentalSite ;
+    rdfs:range core:Region .
+
+:serviceAreaRegion a owl:ObjectProperty ;
+    rdfs:label "service area region" ;
+    rdfs:comment "Links a utility service area to the region it joins on." ;
+    rdfs:domain :UtilityServiceArea ;
+    rdfs:range core:Region .
+
+:districtGround a owl:ObjectProperty ;
+    rdfs:label "district ground" ;
+    rdfs:comment "Links a water district to the region it joins on." ;
+    rdfs:domain :WaterDistrict ;
+    rdfs:range core:Region .
+
+:pipelineGround a owl:ObjectProperty ;
+    rdfs:label "pipeline ground" ;
+    rdfs:comment "Links a regulated pipeline to the region it joins on." ;
+    rdfs:domain :RegulatedPipeline ;
     rdfs:range core:Region .

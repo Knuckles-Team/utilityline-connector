@@ -2,7 +2,17 @@
 
 from scion_sdk.auth.declare import ApiKey, NoAuth, client_factory
 
-from .api_client import EiaApi, FacilitiesEchoApi, GridMisoApi, UsgsGwApi, WellsNyApi
+from .api_client import (
+    CleanupFrsApi,
+    DistrictsTceqApi,
+    EiaApi,
+    FacilitiesEchoApi,
+    GridMisoApi,
+    PipelinesDotApi,
+    ServiceAreasHifldApi,
+    UsgsGwApi,
+    WellsNyApi,
+)
 
 # Auth scheme, TLS profile, delegation, retries and credential rotation are SDK
 # components. Swap a scheme — `Bearer`, `NoAuth`, `ApiKey`, `Basic`,
@@ -43,6 +53,34 @@ _facilities_echo_http = client_factory(
     delegation=True,
 )
 
+_service_areas_hifld_http = client_factory(
+    url_env="UTILITYLINE_SERVICE_AREAS_BASE_URL",
+    auth=NoAuth(),
+    tls="service_areas_hifld",
+    delegation=True,
+)
+
+_districts_tceq_http = client_factory(
+    url_env="UTILITYLINE_DISTRICTS_BASE_URL",
+    auth=NoAuth(),
+    tls="districts_tceq",
+    delegation=True,
+)
+
+_pipelines_dot_http = client_factory(
+    url_env="UTILITYLINE_PIPELINES_BASE_URL",
+    auth=NoAuth(),
+    tls="pipelines_dot",
+    delegation=True,
+)
+
+_cleanup_frs_http = client_factory(
+    url_env="UTILITYLINE_FRS_BASE_URL",
+    auth=NoAuth(),
+    tls="cleanup_frs",
+    delegation=True,
+)
+
 
 def get_eia_client() -> EiaApi:
     """Return the eia client over the SDK-governed HTTP client."""
@@ -67,3 +105,23 @@ def get_wells_ny_client() -> WellsNyApi:
 def get_facilities_echo_client() -> FacilitiesEchoApi:
     """Return the facilities_echo client over the SDK-governed HTTP client."""
     return FacilitiesEchoApi(_facilities_echo_http())
+
+
+def get_service_areas_hifld_client() -> ServiceAreasHifldApi:
+    """Return the service_areas_hifld client over the SDK-governed HTTP client."""
+    return ServiceAreasHifldApi(_service_areas_hifld_http())
+
+
+def get_districts_tceq_client() -> DistrictsTceqApi:
+    """Return the districts_tceq client over the SDK-governed HTTP client."""
+    return DistrictsTceqApi(_districts_tceq_http())
+
+
+def get_pipelines_dot_client() -> PipelinesDotApi:
+    """Return the pipelines_dot client over the SDK-governed HTTP client."""
+    return PipelinesDotApi(_pipelines_dot_http())
+
+
+def get_cleanup_frs_client() -> CleanupFrsApi:
+    """Return the cleanup_frs client over the SDK-governed HTTP client."""
+    return CleanupFrsApi(_cleanup_frs_http())

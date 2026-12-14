@@ -344,3 +344,186 @@ class FacilitiesEchoApi:
                 {"output": "JSON", "qid": qid, "pageno": pageno, "pagesize": pagesize}
             ),
         )
+
+
+class ServiceAreasHifldApi:
+    """One method per Utilityline Service Areas Hifld API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def utility_service_areas(
+        self,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        in_sr: int | None = None,
+        spatial_rel: str | None = None,
+        result_offset: int | None = None,
+        result_record_count: int | None = None,
+        return_geometry: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /BAJNi3EgCdtQ1BCG/arcgis/rest/services/Electric_Retail_Service_Territories/FeatureServer/0/query: Electric retail service territory polygons (utility, state, type) for a bounding box, attributes and optional geometry."""
+        _require_range(result_record_count, "result_record_count", 1, 2000)
+        return _send(
+            self._http.get,
+            "/BAJNi3EgCdtQ1BCG/arcgis/rest/services/Electric_Retail_Service_Territories/FeatureServer/0/query",
+            params=_compact(
+                {
+                    "f": "json",
+                    "outFields": "*",
+                    "where": "1=1",
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "inSR": in_sr,
+                    "spatialRel": spatial_rel,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "returnGeometry": return_geometry,
+                }
+            ),
+        )
+
+
+class DistrictsTceqApi:
+    """One method per Utilityline Districts Tceq API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def water_districts(
+        self,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        in_sr: int | None = None,
+        spatial_rel: str | None = None,
+        result_offset: int | None = None,
+        result_record_count: int | None = None,
+        return_geometry: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /LYMgRMwHfrWWEg3s/arcgis/rest/services/TCEQ_Groundwater_Conservation_Districts/FeatureServer/0/query: Groundwater conservation district boundaries (name, status) for a bounding box, attributes and optional geometry."""
+        _require_range(result_record_count, "result_record_count", 1, 2000)
+        return _send(
+            self._http.get,
+            "/LYMgRMwHfrWWEg3s/arcgis/rest/services/TCEQ_Groundwater_Conservation_Districts/FeatureServer/0/query",
+            params=_compact(
+                {
+                    "f": "json",
+                    "outFields": "*",
+                    "where": "1=1",
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "inSR": in_sr,
+                    "spatialRel": spatial_rel,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "returnGeometry": return_geometry,
+                }
+            ),
+        )
+
+
+class PipelinesDotApi:
+    """One method per Utilityline Pipelines Dot API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def regulated_pipelines(
+        self,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        in_sr: int | None = None,
+        spatial_rel: str | None = None,
+        result_offset: int | None = None,
+        result_record_count: int | None = None,
+        return_geometry: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /server/rest/services/Hosted/Natural_Gas_Pipelines_US_EIA/FeatureServer/0/query: Natural gas pipeline lines (operator, status, type) for a bounding box, attributes and optional geometry."""
+        _require_range(result_record_count, "result_record_count", 1, 2000)
+        return _send(
+            self._http.get,
+            "/server/rest/services/Hosted/Natural_Gas_Pipelines_US_EIA/FeatureServer/0/query",
+            params=_compact(
+                {
+                    "f": "json",
+                    "outFields": "*",
+                    "where": "1=1",
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "inSR": in_sr,
+                    "spatialRel": spatial_rel,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "returnGeometry": return_geometry,
+                }
+            ),
+        )
+
+
+class CleanupFrsApi:
+    """One method per Utilityline Cleanup Frs API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def cleanup_sites(
+        self,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        in_sr: int | None = None,
+        spatial_rel: str | None = None,
+        result_offset: int | None = None,
+        result_record_count: int | None = None,
+        return_geometry: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/0/query: Brownfield cleanup sites (registry id, name, address, county, coordinates) for a bounding box."""
+        _require_range(result_record_count, "result_record_count", 1, 2000)
+        return _send(
+            self._http.get,
+            "/arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/0/query",
+            params=_compact(
+                {
+                    "f": "json",
+                    "outFields": "*",
+                    "where": "1=1",
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "inSR": in_sr,
+                    "spatialRel": spatial_rel,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "returnGeometry": return_geometry,
+                }
+            ),
+        )
+
+    def superfund_sites(
+        self,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        in_sr: int | None = None,
+        spatial_rel: str | None = None,
+        result_offset: int | None = None,
+        result_record_count: int | None = None,
+        return_geometry: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/21/query: Superfund cleanup sites (registry id, name, address, county, coordinates) for a bounding box."""
+        _require_range(result_record_count, "result_record_count", 1, 2000)
+        return _send(
+            self._http.get,
+            "/arcgis/rest/services/OEI/FRS_INTERESTS/MapServer/21/query",
+            params=_compact(
+                {
+                    "f": "json",
+                    "outFields": "*",
+                    "where": "1=1",
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "inSR": in_sr,
+                    "spatialRel": spatial_rel,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "returnGeometry": return_geometry,
+                }
+            ),
+        )

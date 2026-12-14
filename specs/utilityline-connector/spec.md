@@ -127,3 +127,36 @@ The join properties the ontology declares for this question:
 The join properties the ontology declares for this question:
 
 - `:siteRegion` joins `:EnvironmentalSite` onto the declared core class `core:Region`.
+
+### CQ-8 Which utilityline utility service areas cover the communities and parcels that townsquare and deedline catalog?
+
+- Join keys: service territory polygon and state to community and parcel geography
+- OWL: UtilityServiceArea serviceAreaRegion core:Region
+- SHACL: every service area names its utility and state
+- UQL: SELECT ?a ?r WHERE { ?a a ul:UtilityServiceArea ; ul:serviceAreaRegion ?r }
+
+The join properties the ontology declares for this question:
+
+- `:serviceAreaRegion` joins `:UtilityServiceArea` onto the declared core class `core:Region`.
+
+### CQ-9 Which utilityline water districts overlay the wetlands and soils that stratigraph maps?
+
+- Join keys: district boundary to unit and wetland geography
+- OWL: WaterDistrict districtGround core:Region
+- SHACL: every water district names its boundary
+- UQL: SELECT ?d ?r WHERE { ?d a ul:WaterDistrict ; ul:districtGround ?r }
+
+The join properties the ontology declares for this question:
+
+- `:districtGround` joins `:WaterDistrict` onto the declared core class `core:Region`.
+
+### CQ-10 Which utilityline pipelines cross the flood zones that breakwater maps?
+
+- Join keys: pipeline line geometry to flood zone polygons
+- OWL: RegulatedPipeline pipelineGround core:Region
+- SHACL: every pipeline names its operator
+- UQL: SELECT ?p ?r WHERE { ?p a ul:RegulatedPipeline ; ul:pipelineGround ?r }
+
+The join properties the ontology declares for this question:
+
+- `:pipelineGround` joins `:RegulatedPipeline` onto the declared core class `core:Region`.

@@ -33,3 +33,16 @@ Read before you change. Ask for approval before any write; delete only after the
 ## Facilities Echo
 - `facilities_echo_facility_search`: read. Start a regulated facility query by state, county or bounding box; the reply names the query id the facility pages are read with.
 - `facilities_echo_permitted_facilities`: read. One page of the permitted facilities of a query id (registry id, name, address, permit types, compliance status).
+
+## Service Areas Hifld
+- `service_areas_hifld_utility_service_areas`: read. Electric retail service territory polygons (utility, state, type) for a bounding box, attributes and optional geometry.
+
+## Districts Tceq
+- `districts_tceq_water_districts`: read. Groundwater conservation district boundaries (name, status) for a bounding box, attributes and optional geometry.
+
+## Pipelines Dot
+- `pipelines_dot_regulated_pipelines`: read. Natural gas pipeline lines (operator, status, type) for a bounding box, attributes and optional geometry.
+
+## Cleanup Frs
+- `cleanup_frs_cleanup_sites`: read. Brownfield cleanup sites (registry id, name, address, county, coordinates) for a bounding box.
+- `cleanup_frs_superfund_sites`: read. Superfund cleanup sites (registry id, name, address, county, coordinates) for a bounding box.

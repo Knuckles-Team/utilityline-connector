@@ -26,7 +26,7 @@ this repository copies none of them.
 
 ## Row test entries
 
-- `CONN-UTILITYLINE-CONNECTOR-R004`: `tests/test_connector_sources.py::test_power_grid_queue_source_maps_its_fields` passes: a recorded queue page maps to records with project number, queue date, megawatts and status. `utility_service_areas` is open and unbound.
-- `CONN-UTILITYLINE-CONNECTOR-R005`: `tests/test_connector_sources.py::test_the_served_well_read_takes_a_bounding_box` passes for the served part (wells by bounding box). The boundaries and `district_wells` are open and unbound.
-- `CONN-UTILITYLINE-CONNECTOR-R006`: `tests/test_connector_sources.py::test_well_source_maps_identifier_status_operator_and_county` passes: a recorded well page maps to records with well number, status, operator and county. `regulated_pipelines` is open and unbound.
-- `CONN-UTILITYLINE-CONNECTOR-R007`: `tests/test_connector_sources.py::test_environmental_site_source_maps_registry_id_permits_and_status` passes: a recorded facility page maps to records with registry id, permit types and compliance status. `cleanup_sites` is open and unbound.
+- `CONN-UTILITYLINE-CONNECTOR-R004`: `tests/test_connector_sources.py::test_power_grid_queue_source_maps_its_fields` and `tests/test_connector_sources.py::test_service_area_source_reads_its_id_from_the_dotted_path` pass: recorded pages map to records.
+- `CONN-UTILITYLINE-CONNECTOR-R005`: `tests/test_connector_sources.py::test_water_district_source_maps_name_and_status` and `tests/test_connector_sources.py::test_the_served_well_read_takes_a_bounding_box` pass for the served parts. `district_wells` is open and unbound.
+- `CONN-UTILITYLINE-CONNECTOR-R006`: `tests/test_connector_sources.py::test_well_source_maps_identifier_status_operator_and_county` and `tests/test_connector_sources.py::test_pipeline_source_maps_operator_status_and_type` pass: recorded pages map to records.
+- `CONN-UTILITYLINE-CONNECTOR-R007`: `tests/test_connector_sources.py::test_environmental_site_source_maps_registry_id_permits_and_status` and `tests/test_connector_sources.py::test_cleanup_sources_map_registry_id_name_and_location` pass: recorded pages map to records.

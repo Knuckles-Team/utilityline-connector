@@ -6,10 +6,9 @@ opens a socket.
 
 import httpx
 import pytest
-from scion_sdk.ingest.source_metadata import META_KEY
+from scion_sdk.ingest.live_declaration import load_declaration
 
 from utilityline_connector.api_client import UsgsGwApi
-from utilityline_connector.connector_sources import SOURCES
 
 QUEUE = [
     {
@@ -59,28 +58,28 @@ FACILITIES_PAGE = {
 }
 
 
-def _declared(source_id):
-    entries = [entry for meta in SOURCES for entry in meta[META_KEY]]
-    return next(entry for entry in entries if entry["source_id"] == source_id)
+DECLARATION = load_declaration("utilityline_connector")
+
+
+def _dig(value, path):
+    for part in path.split("."):
+        value = value[part]
+    return value
 
 
 def _records(source_id, page):
-    """One declared record per row: the id from the declared id field, every mapped field read."""
-    spec = _declared(source_id)
-    rows = page
-    for step in (spec.get("records_path") or "").split("."):
-        rows = rows[step] if step else rows
+    """The records a source declares for a page: the id by its own id path, the fields by the source's own map."""
+    spec = DECLARATION.source(source_id)
+    fields = DECLARATION.mapping_for(spec).fields
+    rows = _dig(page, spec.records_path) if spec.records_path else page
     out = []
     for row in rows:
-        identifier = row.get(spec["id_field"])
+        identifier = _dig(row, spec.id_field)
         assert identifier, (
-            f"{source_id}: the declared id field {spec['id_field']!r} is absent from the row"
+            f"{source_id}: the declared id path {spec.id_field!r} reads nothing"
         )
         out.append(
-            (
-                str(identifier),
-                {name: row[path] for name, path in spec["mapping"]["fields"].items()},
-            )
+            (str(identifier), {name: _dig(row, path) for name, path in fields.items()})
         )
     return spec, out
 
@@ -89,7 +88,7 @@ def _records(source_id, page):
 @pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R004")
 def test_power_grid_queue_source_maps_its_fields():
     spec, rows = _records("grid_miso_interconnection_request", QUEUE)
-    assert spec["record_type"] == "InterconnectionRequest"
+    assert spec.record_type == "InterconnectionRequest"
     ((identifier, record),) = rows
     assert identifier == "J4179"
     assert record["summerNetMW"] == 735.0
@@ -101,7 +100,7 @@ def test_power_grid_queue_source_maps_its_fields():
 @pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R006")
 def test_well_source_maps_identifier_status_operator_and_county():
     spec, rows = _records("wells_ny_regulated_well", WELLS)
-    assert spec["record_type"] == "RegulatedWell"
+    assert spec.record_type == "RegulatedWell"
     ((identifier, record),) = rows
     assert identifier == "31003087650000"
     assert record["well_status"] == "PA"
@@ -113,8 +112,8 @@ def test_well_source_maps_identifier_status_operator_and_county():
 @pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R007")
 def test_environmental_site_source_maps_registry_id_permits_and_status():
     spec, rows = _records("facilities_echo_environmental_site", FACILITIES_PAGE)
-    assert spec["record_type"] == "EnvironmentalSite"
-    assert spec["records_path"] == "Results.Facilities"
+    assert spec.record_type == "EnvironmentalSite"
+    assert spec.records_path == "Results.Facilities"
     ((identifier, record),) = rows
     assert identifier == "110058931018"
     assert record["CWAPermitTypes"] == "Non-M"
@@ -137,3 +136,113 @@ def test_the_served_well_read_takes_a_bounding_box():
     )
     UsgsGwApi(client).monitoring_wells(bbox="-97.9,30.1,-97.6,30.4")
     assert seen["query"]["bbox"] == "-97.9,30.1,-97.6,30.4"
+
+
+AREAS = {
+    "features": [
+        {
+            "attributes": {
+                "OBJECTID": 1,
+                "ID": "1000",
+                "NAME": "CITY OF AUGUSTA - (AR)",
+                "STATE": "AR",
+                "TYPE": "NOT AVAILABLE",
+            }
+        }
+    ]
+}
+DISTRICTS = {
+    "features": [
+        {
+            "attributes": {
+                "OBJECTID": 1,
+                "DISTNAME": "STERLING COUNTY UNDERGROUND WATER CONSERVATION DISTRICT",
+                "SHORTNAM": "Sterling County UWCD",
+                "CSTATUS": "C",
+            }
+        }
+    ]
+}
+PIPELINES = {
+    "features": [
+        {
+            "attributes": {
+                "objectid": 1,
+                "operator": "Texas Intrastate Pipeline Co",
+                "status": "Operating",
+                "typepipe": "Intrastate",
+            }
+        }
+    ]
+}
+CLEANUP = {
+    "features": [
+        {
+            "attributes": {
+                "OBJECTID": 1,
+                "REGISTRY_ID": "110071983654",
+                "PRIMARY_NAME": "ELIZABETH TOWNSHIP AMD SITE",
+                "LOCATION_ADDRESS": "SCOTT HAVEN RD., ELIZABETH TOWNSHIP, PA",
+                "CITY_NAME": "BUENA VISTA",
+                "COUNTY_NAME": "ALLEGHENY",
+                "STATE_CODE": "PA",
+                "LATITUDE83": 40.24614,
+                "LONGITUDE83": -79.80252999999999,
+            }
+        }
+    ]
+}
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R004
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R004")
+def test_service_area_source_reads_its_id_from_the_dotted_path():
+    spec, rows = _records("service_areas_hifld_utility_service_area", AREAS)
+    assert spec.record_type == "UtilityServiceArea"
+    assert spec.id_field == "attributes.OBJECTID"
+    ((identifier, record),) = rows
+    assert identifier == "1"
+    assert (record["name"], record["state"]) == ("CITY OF AUGUSTA - (AR)", "AR")
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R005
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R005")
+def test_water_district_source_maps_name_and_status():
+    spec, rows = _records("districts_tceq_water_district", DISTRICTS)
+    assert spec.record_type == "WaterDistrict"
+    ((identifier, record),) = rows
+    assert identifier == "1"
+    assert record["short_name"] == "Sterling County UWCD"
+    assert record["status"] == "C"
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R006
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R006")
+def test_pipeline_source_maps_operator_status_and_type():
+    spec, rows = _records("pipelines_dot_regulated_pipeline", PIPELINES)
+    assert spec.record_type == "RegulatedPipeline"
+    ((identifier, record),) = rows
+    assert identifier == "1"
+    assert (record["operator"], record["status"], record["pipeline_type"]) == (
+        "Texas Intrastate Pipeline Co",
+        "Operating",
+        "Intrastate",
+    )
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R007
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R007")
+def test_cleanup_sources_map_registry_id_name_and_location():
+    for source_id in (
+        "cleanup_frs_environmental_site_brownfields",
+        "cleanup_frs_environmental_site_superfund",
+    ):
+        spec, rows = _records(source_id, CLEANUP)
+        assert spec.record_type == "EnvironmentalSite"
+        ((identifier, record),) = rows
+        assert identifier == "110071983654"
+        assert record["county"] == "ALLEGHENY"
+        assert (record["latitude"], record["longitude"]) == (
+            40.24614,
+            -79.80252999999999,
+        )

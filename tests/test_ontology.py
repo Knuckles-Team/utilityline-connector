@@ -17,6 +17,9 @@ JOINS = (
     ("servedRegion", "Region"),
     ("facilityIdentity", "InfrastructureEntity"),
     ("aquiferRegion", "Region"),
+    ("queueRegion", "Region"),
+    ("wellGround", "Region"),
+    ("siteRegion", "Region"),
 )
 
 

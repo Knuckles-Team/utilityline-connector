@@ -17,4 +17,25 @@ LOCATIONS = (
         "usgs_gw_ogc_landing",
         federation_key="id",
     ),
+    DataLocation(
+        "grid_miso_interconnection_request",
+        ("InterconnectionRequest",),
+        "UTILITYLINE_MISO_BASE_URL",
+        "grid_miso_interconnection_queue",
+        federation_key="id",
+    ),
+    DataLocation(
+        "wells_ny_regulated_well",
+        ("RegulatedWell",),
+        "UTILITYLINE_NYDEC_BASE_URL",
+        "wells_ny_regulated_wells",
+        federation_key="id",
+    ),
+    DataLocation(
+        "facilities_echo_environmental_site",
+        ("EnvironmentalSite",),
+        "UTILITYLINE_ECHO_BASE_URL",
+        "facilities_echo_permitted_facilities",
+        federation_key="id",
+    ),
 )

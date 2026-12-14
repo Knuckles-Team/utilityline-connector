@@ -42,6 +42,22 @@ def _send(call: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
     return _result(response)
 
 
+def _require_range(
+    value: Any, name: str, minimum: float | None, maximum: float | None
+) -> None:
+    """Refuse a number outside its declared range before any request."""
+    if value is None:
+        return
+    if minimum is not None and value < minimum:
+        raise RefusalError(
+            "INVALID_ARGUMENT", f"the argument {name} is below its minimum {minimum}"
+        )
+    if maximum is not None and value > maximum:
+        raise RefusalError(
+            "INVALID_ARGUMENT", f"the argument {name} is above its maximum {maximum}"
+        )
+
+
 class EiaApi:
     """One method per Utilityline Eia API operation."""
 
@@ -234,4 +250,97 @@ class UsgsGwApi:
             self._http.get,
             "/ogcapi/v1/collections/parameter-codes/items",
             params=_compact({"limit": limit, "offset": offset, "api_key": api_key}),
+        )
+
+
+class GridMisoApi:
+    """One method per Utilityline Grid Miso API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def interconnection_queue(
+        self, page_number: int | None = None, page_size: int | None = None
+    ) -> dict[str, Any]:
+        """GET /api/giqueue/getprojects: Generator interconnection queue of one grid operator (project, queue date, owner, state, fuel, megawatts, status)."""
+        _require_range(page_size, "page_size", 1, 1000)
+        return _send(
+            self._http.get,
+            "/api/giqueue/getprojects",
+            params=_compact({"pageNumber": page_number, "pageSize": page_size}),
+        )
+
+
+class WellsNyApi:
+    """One method per Utilityline Wells Ny API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def regulated_wells(
+        self,
+        limit: int | None = None,
+        offset: int | None = None,
+        where: str | None = None,
+        order: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /resource/szye-wmt3.json: Oil, gas and other regulated wells of one state regulator (well number, name, type, status, operator, county, field)."""
+        _require_range(limit, "limit", 1, 50000)
+        return _send(
+            self._http.get,
+            "/resource/szye-wmt3.json",
+            params=_compact(
+                {"$limit": limit, "$offset": offset, "$where": where, "$order": order}
+            ),
+        )
+
+
+class FacilitiesEchoApi:
+    """One method per Utilityline Facilities Echo API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def facility_search(
+        self,
+        p_st: str | None = None,
+        p_co: str | None = None,
+        p_c1lat: str | None = None,
+        p_c1lon: str | None = None,
+        p_c2lat: str | None = None,
+        p_c2lon: str | None = None,
+        p_act: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /echo/echo_rest_services.get_facilities: Start a regulated facility query by state, county or bounding box; the reply names the query id the facility pages are read with."""
+        return _send(
+            self._http.get,
+            "/echo/echo_rest_services.get_facilities",
+            params=_compact(
+                {
+                    "output": "JSON",
+                    "p_st": p_st,
+                    "p_co": p_co,
+                    "p_c1lat": p_c1lat,
+                    "p_c1lon": p_c1lon,
+                    "p_c2lat": p_c2lat,
+                    "p_c2lon": p_c2lon,
+                    "p_act": p_act,
+                }
+            ),
+        )
+
+    def permitted_facilities(
+        self,
+        qid: str | None = None,
+        pageno: int | None = None,
+        pagesize: int | None = None,
+    ) -> dict[str, Any]:
+        """GET /echo/echo_rest_services.get_qid: One page of the permitted facilities of a query id (registry id, name, address, permit types, compliance status)."""
+        _require_range(pagesize, "pagesize", 1, 1000)
+        return _send(
+            self._http.get,
+            "/echo/echo_rest_services.get_qid",
+            params=_compact(
+                {"output": "JSON", "qid": qid, "pageno": pageno, "pagesize": pagesize}
+            ),
         )

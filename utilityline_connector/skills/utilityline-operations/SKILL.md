@@ -23,3 +23,13 @@ Read before you change. Ask for approval before any write; delete only after the
 - `usgs_gw_groundwater_peaks`: read. Peak (high and low) observations per time series.
 - `usgs_gw_monitoring_wells`: read. Monitoring locations including wells; filter by site_type and free-text q. Keyless; free api_key raises rate limits.
 - `usgs_gw_parameter_codes`: read. Parameter code reference (groundwater level is 72177).
+
+## Grid Miso
+- `grid_miso_interconnection_queue`: read. Generator interconnection queue of one grid operator (project, queue date, owner, state, fuel, megawatts, status).
+
+## Wells Ny
+- `wells_ny_regulated_wells`: read. Oil, gas and other regulated wells of one state regulator (well number, name, type, status, operator, county, field).
+
+## Facilities Echo
+- `facilities_echo_facility_search`: read. Start a regulated facility query by state, county or bounding box; the reply names the query id the facility pages are read with.
+- `facilities_echo_permitted_facilities`: read. One page of the permitted facilities of a query id (registry id, name, address, permit types, compliance status).

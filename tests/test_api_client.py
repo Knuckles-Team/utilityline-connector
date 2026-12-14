@@ -6,7 +6,13 @@ import httpx
 import pytest
 from scion_sdk.exceptions import RefusalError
 
-from utilityline_connector.api_client import EiaApi, UsgsGwApi
+from utilityline_connector.api_client import (
+    EiaApi,
+    FacilitiesEchoApi,
+    GridMisoApi,
+    UsgsGwApi,
+    WellsNyApi,
+)
 from utilityline_connector.connector_contracts import CONTRACTS
 
 BASE = "https://provider.invalid"
@@ -154,6 +160,59 @@ OPERATIONS = (
         {"limit": "1", "offset": "1", "api_key": "x"},
         None,
     ),
+    (
+        GridMisoApi,
+        "interconnection_queue",
+        "get",
+        "/api/giqueue/getprojects",
+        {"page_number": 1, "page_size": 1},
+        {"pageNumber": "1", "pageSize": "1"},
+        None,
+    ),
+    (
+        WellsNyApi,
+        "regulated_wells",
+        "get",
+        "/resource/szye-wmt3.json",
+        {"limit": 1, "offset": 1, "where": "x", "order": "x"},
+        {"$limit": "1", "$offset": "1", "$where": "x", "$order": "x"},
+        None,
+    ),
+    (
+        FacilitiesEchoApi,
+        "facility_search",
+        "get",
+        "/echo/echo_rest_services.get_facilities",
+        {
+            "p_st": "x",
+            "p_co": "x",
+            "p_c1lat": "x",
+            "p_c1lon": "x",
+            "p_c2lat": "x",
+            "p_c2lon": "x",
+            "p_act": "x",
+        },
+        {
+            "p_st": "x",
+            "p_co": "x",
+            "p_c1lat": "x",
+            "p_c1lon": "x",
+            "p_c2lat": "x",
+            "p_c2lon": "x",
+            "p_act": "x",
+            "output": "JSON",
+        },
+        None,
+    ),
+    (
+        FacilitiesEchoApi,
+        "permitted_facilities",
+        "get",
+        "/echo/echo_rest_services.get_qid",
+        {"qid": "x", "pageno": 1, "pagesize": 1},
+        {"qid": "x", "pageno": "1", "pagesize": "1", "output": "JSON"},
+        None,
+    ),
 )
 
 # (status, refusal code) an error reply maps to
@@ -231,3 +290,36 @@ def test_every_contract_step_declares_its_refusals():
     for contract in CONTRACTS:
         for step in contract.steps:
             assert step.refusals, f"{contract.task}: {step.tool} declares no refusal"
+
+
+# (client class, method, arguments with one guarded argument out of bounds)
+BREACHES = (
+    (GridMisoApi, "interconnection_queue", {"page_number": 1, "page_size": 1001}),
+    (
+        WellsNyApi,
+        "regulated_wells",
+        {"limit": 50001, "offset": 1, "where": "x", "order": "x"},
+    ),
+    (
+        FacilitiesEchoApi,
+        "permitted_facilities",
+        {"qid": "x", "pageno": 1, "pagesize": 1001},
+    ),
+)
+
+
+# spec: CONN-UTILITYLINE-CONNECTOR-R002
+@pytest.mark.spec("CONN-UTILITYLINE-CONNECTOR-R002")
+@pytest.mark.parametrize("case", BREACHES)
+def test_a_guarded_argument_out_of_bounds_refuses_before_any_request(case):
+    client, name, args = case
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={"id": "1"})
+
+    with pytest.raises(RefusalError) as error:
+        getattr(client(_client(handler)), name)(**args)
+    assert error.value.reason == "INVALID_ARGUMENT"
+    assert calls == []

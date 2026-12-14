@@ -123,6 +123,201 @@ upstreams:
     - limit?:integer
     - offset?:integer
     - api_key?:string
+- prefix: grid_miso
+  auth: none
+  base_url_env: UTILITYLINE_MISO_BASE_URL
+  record:
+    class: InterconnectionRequest
+    parent: Event
+  operations:
+  - name: interconnection_queue
+    method: GET
+    path: /api/giqueue/getprojects
+    summary: Generator interconnection queue of one grid operator (project, queue date, owner, state,
+      fuel, megawatts, status).
+    query:
+    - pageNumber?:integer
+    - pageSize?:integer
+    guards:
+    - arg: page_size
+      min: 1
+      max: 1000
+    response:
+      type: array
+      items:
+        type: object
+        properties:
+          projectNumber:
+            type: string
+          queueDate:
+            type: string
+          inService:
+            type: string
+          transmissionOwner:
+            type: string
+          county:
+            type: string
+          state:
+            type: string
+          svcType:
+            type: string
+          summerNetMW:
+            type: number
+          fuelType:
+            type: string
+          applicationStatus:
+            type: string
+  sources:
+  - list_operation: interconnection_queue
+    id_field: projectNumber
+    fields:
+      projectNumber: projectNumber
+      queueDate: queueDate
+      inService: inService
+      transmissionOwner: transmissionOwner
+      county: county
+      state: state
+      svcType: svcType
+      summerNetMW: summerNetMW
+      fuelType: fuelType
+      applicationStatus: applicationStatus
+- prefix: wells_ny
+  auth: none
+  base_url_env: UTILITYLINE_NYDEC_BASE_URL
+  record:
+    class: RegulatedWell
+    parent: Place
+  operations:
+  - name: regulated_wells
+    method: GET
+    path: /resource/szye-wmt3.json
+    summary: Oil, gas and other regulated wells of one state regulator (well number, name, type, status,
+      operator, county, field).
+    query:
+    - $limit?:integer
+    - $offset?:integer
+    - $where?:string
+    - $order?:string
+    guards:
+    - arg: limit
+      min: 1
+      max: 50000
+    response:
+      type: array
+      items:
+        type: object
+        properties:
+          api_well_number:
+            type: string
+          well_name:
+            type: string
+          well_type:
+            type: string
+          well_status:
+            type: string
+          status_date:
+            type: string
+          operator_number:
+            type: string
+          county:
+            type: string
+          producing_field:
+            type: string
+  sources:
+  - list_operation: regulated_wells
+    id_field: api_well_number
+    fields:
+      api_well_number: api_well_number
+      well_name: well_name
+      well_type: well_type
+      well_status: well_status
+      status_date: status_date
+      operator_number: operator_number
+      county: county
+      producing_field: producing_field
+- prefix: facilities_echo
+  auth: none
+  base_url_env: UTILITYLINE_ECHO_BASE_URL
+  record:
+    class: EnvironmentalSite
+    parent: Place
+  operations:
+  - name: facility_search
+    method: GET
+    path: /echo/echo_rest_services.get_facilities
+    summary: Start a regulated facility query by state, county or bounding box; the reply names the query
+      id the facility pages are read with.
+    query:
+    - p_st?:string
+    - p_co?:string
+    - p_c1lat?:string
+    - p_c1lon?:string
+    - p_c2lat?:string
+    - p_c2lon?:string
+    - p_act?:string
+    fixed:
+      output: JSON
+  - name: permitted_facilities
+    method: GET
+    path: /echo/echo_rest_services.get_qid
+    summary: One page of the permitted facilities of a query id (registry id, name, address, permit types,
+      compliance status).
+    query:
+    - qid:string
+    - pageno?:integer
+    - pagesize?:integer
+    fixed:
+      output: JSON
+    guards:
+    - arg: pagesize
+      min: 1
+      max: 1000
+    response:
+      type: object
+      properties:
+        Results:
+          type: object
+          properties:
+            Facilities:
+              type: array
+              items:
+                type: object
+                properties:
+                  RegistryID:
+                    type: string
+                  FacName:
+                    type: string
+                  FacStreet:
+                    type: string
+                  FacCity:
+                    type: string
+                  FacState:
+                    type: string
+                  FacZip:
+                    type: string
+                  FacCounty:
+                    type: string
+                  CWAPermitTypes:
+                    type: string
+                  RCRAPermitTypes:
+                    type: string
+                  FacComplianceStatus:
+                    type: string
+  sources:
+  - list_operation: permitted_facilities
+    id_field: RegistryID
+    records_path: Results.Facilities
+    fields:
+      RegistryID: RegistryID
+      FacName: FacName
+      FacStreet: FacStreet
+      FacCity: FacCity
+      FacState: FacState
+      FacZip: FacZip
+      FacCounty: FacCounty
+      CWAPermitTypes: CWAPermitTypes
+      RCRAPermitTypes: RCRAPermitTypes
+      FacComplianceStatus: FacComplianceStatus
 joins:
 - question: Which utilityline groundwater observations and monitoring wells sit on the parcels and communities
     that deedline and townsquare catalog?
@@ -176,3 +371,38 @@ joins:
     range: Region
   shacl: every groundwater series names its aquifer region
   uql: SELECT ?g ?r WHERE { ?g a ul:GroundwaterObservation ; ul:aquiferRegion ?r }
+- question: Which utilityline interconnection requests fall in the regions that townsquare and deedline
+    catalog?
+  connectors:
+  - townsquare-connector
+  - deedline-connector
+  keys: queue county and state to community and parcel geography
+  owl: InterconnectionRequest queueRegion core:Region
+  properties:
+  - name: queueRegion
+    domain: InterconnectionRequest
+    range: Region
+  shacl: every queue request names its state
+  uql: SELECT ?q ?r WHERE { ?q a ul:InterconnectionRequest ; ul:queueRegion ?r }
+- question: Which utilityline regulated wells sit on the ground that stratigraph maps?
+  connectors:
+  - stratigraph-connector
+  keys: well county and field to unit and wetland geography
+  owl: RegulatedWell wellGround core:Region
+  properties:
+  - name: wellGround
+    domain: RegulatedWell
+    range: Region
+  shacl: every regulated well names its county
+  uql: SELECT ?w ?r WHERE { ?w a ul:RegulatedWell ; ul:wellGround ?r }
+- question: Which utilityline permitted facilities sit in the communities that townsquare catalogs?
+  connectors:
+  - townsquare-connector
+  keys: facility county and zip to community geography
+  owl: EnvironmentalSite siteRegion core:Region
+  properties:
+  - name: siteRegion
+    domain: EnvironmentalSite
+    range: Region
+  shacl: every permitted facility names its state and county
+  uql: SELECT ?s ?r WHERE { ?s a ul:EnvironmentalSite ; ul:siteRegion ?r }

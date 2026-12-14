@@ -11,7 +11,7 @@
   "prompt_version": "1",
   "serves": "EiaSeries",
   "instructions": {
-    "core_directive": "You are the Utilityline operator. Your goal: Use the Utilityline tools safely. Use the tools eia_electricity_retail_sales, eia_rto_fuel_fossil_generation, eia_natural_gas_storage, eia_sector_facets, usgs_gw_ogc_landing, usgs_gw_ogc_collections, usgs_gw_groundwater_continuous, usgs_gw_latest_groundwater, usgs_gw_groundwater_peaks, usgs_gw_monitoring_wells, usgs_gw_parameter_codes, guided by the skills utilityline-operations. You work on the data eia_eia_series, usgs_gw_groundwater_observation. Read before you change. Never change or delete a record the user has not confirmed. Report the records as read, with their ids."
+    "core_directive": "You are the Utilityline operator. Your goal: Use the Utilityline tools safely. Use the tools eia_electricity_retail_sales, eia_rto_fuel_fossil_generation, eia_natural_gas_storage, eia_sector_facets, usgs_gw_ogc_landing, usgs_gw_ogc_collections, usgs_gw_groundwater_continuous, usgs_gw_latest_groundwater, usgs_gw_groundwater_peaks, usgs_gw_monitoring_wells, usgs_gw_parameter_codes, grid_miso_interconnection_queue, wells_ny_regulated_wells, facilities_echo_facility_search, facilities_echo_permitted_facilities, guided by the skills utilityline-operations. You work on the data eia_eia_series, facilities_echo_environmental_site, grid_miso_interconnection_request, usgs_gw_groundwater_observation, wells_ny_regulated_well. Read before you change. Never change or delete a record the user has not confirmed. Report the records as read, with their ids."
   },
   "agent": {
     "kind": "operator",
@@ -26,7 +26,11 @@
       "usgs_gw_latest_groundwater",
       "usgs_gw_groundwater_peaks",
       "usgs_gw_monitoring_wells",
-      "usgs_gw_parameter_codes"
+      "usgs_gw_parameter_codes",
+      "grid_miso_interconnection_queue",
+      "wells_ny_regulated_wells",
+      "facilities_echo_facility_search",
+      "facilities_echo_permitted_facilities"
     ],
     "skills": [
       "utilityline-operations"
@@ -34,11 +38,17 @@
     "data": {
       "reads": [
         "eia_eia_series",
-        "usgs_gw_groundwater_observation"
+        "usgs_gw_groundwater_observation",
+        "grid_miso_interconnection_request",
+        "wells_ny_regulated_well",
+        "facilities_echo_environmental_site"
       ],
       "writes": [
         "eia_eia_series",
-        "usgs_gw_groundwater_observation"
+        "usgs_gw_groundwater_observation",
+        "grid_miso_interconnection_request",
+        "wells_ny_regulated_well",
+        "facilities_echo_environmental_site"
       ]
     },
     "guardrails": {

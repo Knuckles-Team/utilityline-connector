@@ -27,6 +27,10 @@ The SDK serves one tool per operation, named `<prefix>_<method>`, one prefix per
 | `usgs_gw_groundwater_peaks` | Peak (high and low) observations per time series |
 | `usgs_gw_monitoring_wells` | Monitoring locations including wells; filter by site_type and free-text q. Keyless; free api_key raises rate limits |
 | `usgs_gw_parameter_codes` | Parameter code reference (groundwater level is 72177) |
+| `grid_miso_interconnection_queue` | Generator interconnection queue of one grid operator (project, queue date, owner, state, fuel, megawatts, status) |
+| `wells_ny_regulated_wells` | Oil, gas and other regulated wells of one state regulator (well number, name, type, status, operator, county, field) |
+| `facilities_echo_facility_search` | Start a regulated facility query by state, county or bounding box; the reply names the query id the facility pages are read with |
+| `facilities_echo_permitted_facilities` | One page of the permitted facilities of a query id (registry id, name, address, permit types, compliance status) |
 
 ## Data sources
 
@@ -36,6 +40,9 @@ Declared in `utilityline_connector/connector_sources.py` and served as `connecto
 |---|---|---|
 | `eia_eia_series` | `eia_electricity_retail_sales` | `EiaSeries` |
 | `usgs_gw_groundwater_observation` | `usgs_gw_ogc_landing` | `GroundwaterObservation` |
+| `grid_miso_interconnection_request` | `grid_miso_interconnection_queue` | `InterconnectionRequest` |
+| `wells_ny_regulated_well` | `wells_ny_regulated_wells` | `RegulatedWell` |
+| `facilities_echo_environmental_site` | `facilities_echo_permitted_facilities` | `EnvironmentalSite` |
 
 ## Installation
 
@@ -53,6 +60,9 @@ For HTTP, `utilityline-connector --transport streamable-http --host 0.0.0.0 --po
 | `UTILITYLINE_EIA_BASE_URL` | Endpoint | The eia API base URL. |
 | `UTILITYLINE_EIA_TOKEN` | Credential (server-side only) | The API key the SDK sends in the `api_key` query parameter. |
 | `UTILITYLINE_USGS_API_BASE_URL` | Endpoint | The usgs_gw API base URL. |
+| `UTILITYLINE_MISO_BASE_URL` | Endpoint | The grid_miso API base URL. |
+| `UTILITYLINE_NYDEC_BASE_URL` | Endpoint | The wells_ny API base URL. |
+| `UTILITYLINE_ECHO_BASE_URL` | Endpoint | The facilities_echo API base URL. |
 
 Transport, auth, TLS profile, retries and credential rotation are SDK components; see the scion-sdk documentation for the inherited `SCION_*` and `MCP_*` variables.
 

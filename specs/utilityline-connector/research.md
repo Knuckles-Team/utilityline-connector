@@ -4,18 +4,18 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 ## Grounding
 
-- Entry point: `utilityline_connector/__init__.py:8` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
-- Caller: each served tool calls `utilityline_connector/api_client.py:45` (the brief's operations).
+- Entry point: `utilityline_connector/__init__.py:14` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
+- Caller: each served tool calls `utilityline_connector/api_client.py:61` (the brief's operations).
 - Guard: `utilityline_connector/api_client.py:1` refuses an empty id before any request.
 - Client: `utilityline_connector/auth.py:11` builds the SDK-governed HTTP client of each upstream.
 - Contract: `utilityline_connector/connector_contracts.py:9` re-exports the served tuples; the declarations live one module per resource in `utilityline_connector/contracts/`, each step declaring the refusals its call can produce.
 - Source declaration: `utilityline_connector/connector_sources.py:7` holds the declared sources.
 - Ontology: `utilityline_connector/ontology/utilityline.ttl:10` declares the record classes with their catalog parents and the join properties.
-- Tests: `tests/test_api_client.py:179` binds row `CONN-UTILITYLINE-CONNECTOR-R001`.
+- Tests: `tests/test_api_client.py:238` binds row `CONN-UTILITYLINE-CONNECTOR-R001`.
 - Existing rows: `CONN-UTILITYLINE-CONNECTOR-R001`, `CONN-UTILITYLINE-CONNECTOR-R002`, `CONN-UTILITYLINE-CONNECTOR-R003` in [requirements.md](requirements.md).
 - Test of the guard: `tests/test_api_client.py:1` binds row `CONN-UTILITYLINE-CONNECTOR-R002`.
-- Refusals: `tests/test_api_client.py:230` binds row `CONN-UTILITYLINE-CONNECTOR-R002` over every contract step.
-- Join test: `tests/test_ontology.py:25` binds row `CONN-UTILITYLINE-CONNECTOR-R003`.
+- Refusals: `tests/test_api_client.py:289` binds row `CONN-UTILITYLINE-CONNECTOR-R002` over every contract step.
+- Join test: `tests/test_ontology.py:28` binds row `CONN-UTILITYLINE-CONNECTOR-R003`.
 - Cross-repo row: `SCION-CONNECTOR-CONTROL-R019.1` (the SDK components the connector builds on).
 
 ## Assumptions
@@ -59,3 +59,10 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 - Author: the scaffold, from the sample operations; the authoring agent replaces this line with its own name
 - Reviewer: pending. A different agent must run `spec-red-team`, replace this line with its own name and close every finding it records; the scaffold never claims a review happened
+
+## Surface verification and open parts of R004 to R007
+
+- R004 queue: delivered over one grid operator's keyless queue listing. Other operators publish workbooks or keyed APIs. `utility_service_areas` stays open: the service-territory polygons are public map-service features whose id sits at `attributes.<field>`, and a typed source reads its id by a flat key. This is a builder gap (`id_field` accepts no dotted path).
+- R005 water districts: stays open for the same reason (every surveyed district boundary surface is a map service). `district_wells` depends on the boundaries and stays open with them.
+- R006 wells: delivered over one state regulator's open-data portal (well number, name, type, status, operator number, county, field); that dataset publishes no coordinates, so the location is the county. `regulated_pipelines` stays open: the national pipeline map requires registration, so the surface is unavailable and the row's refusal applies.
+- R007 permitted facilities: delivered over the national compliance data service (registry id, name, address, permit types, compliance status), a two-step read: `facility_search` returns the query id and `permitted_facilities` pages it. `cleanup_sites` stays open: the brownfield and cleanup layers are map-service features with a nested id (the same builder gap) and the cleanup program tables surveyed answer 404.

@@ -17,6 +17,21 @@
     rdfs:label "Groundwater Observation" ;
     rdfs:comment "A groundwater observation record the connector serves." .
 
+:InterconnectionRequest a owl:Class ;
+    rdfs:subClassOf core:Event, core:Concept ;
+    rdfs:label "Interconnection Request" ;
+    rdfs:comment "A interconnection request record the connector serves." .
+
+:RegulatedWell a owl:Class ;
+    rdfs:subClassOf core:Place, core:Concept ;
+    rdfs:label "Regulated Well" ;
+    rdfs:comment "A regulated well record the connector serves." .
+
+:EnvironmentalSite a owl:Class ;
+    rdfs:subClassOf core:Place, core:Concept ;
+    rdfs:label "Environmental Site" ;
+    rdfs:comment "A environmental site record the connector serves." .
+
 :wellRegion a owl:ObjectProperty ;
     rdfs:label "well region" ;
     rdfs:comment "Links a groundwater observation to the region it joins on." ;
@@ -45,4 +60,22 @@
     rdfs:label "aquifer region" ;
     rdfs:comment "Links a groundwater observation to the region it joins on." ;
     rdfs:domain :GroundwaterObservation ;
+    rdfs:range core:Region .
+
+:queueRegion a owl:ObjectProperty ;
+    rdfs:label "queue region" ;
+    rdfs:comment "Links a interconnection request to the region it joins on." ;
+    rdfs:domain :InterconnectionRequest ;
+    rdfs:range core:Region .
+
+:wellGround a owl:ObjectProperty ;
+    rdfs:label "well ground" ;
+    rdfs:comment "Links a regulated well to the region it joins on." ;
+    rdfs:domain :RegulatedWell ;
+    rdfs:range core:Region .
+
+:siteRegion a owl:ObjectProperty ;
+    rdfs:label "site region" ;
+    rdfs:comment "Links a environmental site to the region it joins on." ;
+    rdfs:domain :EnvironmentalSite ;
     rdfs:range core:Region .

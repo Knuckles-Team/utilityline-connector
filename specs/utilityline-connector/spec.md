@@ -94,3 +94,36 @@ The join properties the ontology declares for this question:
 The join properties the ontology declares for this question:
 
 - `:aquiferRegion` joins `:GroundwaterObservation` onto the declared core class `core:Region`.
+
+### CQ-5 Which utilityline interconnection requests fall in the regions that townsquare and deedline catalog?
+
+- Join keys: queue county and state to community and parcel geography
+- OWL: InterconnectionRequest queueRegion core:Region
+- SHACL: every queue request names its state
+- UQL: SELECT ?q ?r WHERE { ?q a ul:InterconnectionRequest ; ul:queueRegion ?r }
+
+The join properties the ontology declares for this question:
+
+- `:queueRegion` joins `:InterconnectionRequest` onto the declared core class `core:Region`.
+
+### CQ-6 Which utilityline regulated wells sit on the ground that stratigraph maps?
+
+- Join keys: well county and field to unit and wetland geography
+- OWL: RegulatedWell wellGround core:Region
+- SHACL: every regulated well names its county
+- UQL: SELECT ?w ?r WHERE { ?w a ul:RegulatedWell ; ul:wellGround ?r }
+
+The join properties the ontology declares for this question:
+
+- `:wellGround` joins `:RegulatedWell` onto the declared core class `core:Region`.
+
+### CQ-7 Which utilityline permitted facilities sit in the communities that townsquare catalogs?
+
+- Join keys: facility county and zip to community geography
+- OWL: EnvironmentalSite siteRegion core:Region
+- SHACL: every permitted facility names its state and county
+- UQL: SELECT ?s ?r WHERE { ?s a ul:EnvironmentalSite ; ul:siteRegion ?r }
+
+The join properties the ontology declares for this question:
+
+- `:siteRegion` joins `:EnvironmentalSite` onto the declared core class `core:Region`.

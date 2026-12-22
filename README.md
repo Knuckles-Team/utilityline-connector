@@ -1,7 +1,5 @@
 # utilityline-connector
 
-![PyPI - Version](https://img.shields.io/pypi/v/utilityline-connector)
-![PyPI - License](https://img.shields.io/pypi/l/utilityline-connector)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Knuckles-Team/utilityline-connector)
 
 > MCP connector for Utilityline.
@@ -56,8 +54,10 @@ Declared in `utilityline_connector/connector_sources.py` and served as `connecto
 
 ## Installation
 
+The connector is not on a package index yet, so install it from the repository.
+
 ```bash
-pip install utilityline-connector
+pip install "utilityline-connector @ git+https://github.com/Knuckles-Team/utilityline-connector"
 utilityline-connector --transport stdio
 ```
 
